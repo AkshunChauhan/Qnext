@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Alex Doe",
+    "title": "Lead Developer",
+    "photoUrl": "https://picsum.photos/seed/alex/200/200",
+    "linkedin": "https://linkedin.com/",
+    "email": "alex.doe@example.com",
+    "phone": "123-456-7890"
+  },
+  {
+    "name": "Jane Smith",
+    "title": "UX/UI Designer",
+    "photoUrl": "https://picsum.photos/seed/jane/200/200",
+    "linkedin": "https://linkedin.com/",
+    "email": "jane.smith@example.com",
+    "phone": "098-765-4321"
+  },
+  {
+    "name": "Sam Wilson",
+    "title": "AI Specialist",
+    "photoUrl": "https://picsum.photos/seed/sam/200/200",
+    "linkedin": "https://linkedin.com/",
+    "email": "sam.wilson@example.com",
+    "phone": "555-123-4567"
+  }
+]
