@@ -6,19 +6,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function QRCode() {
   const [url, setUrl] = useState<string | null>(null);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    setUrl(window.location.href);
+    // Ensure this only runs on the client
+    if (typeof window !== 'undefined') {
+      const currentUrl = window.location.href;
+      setUrl(currentUrl);
+      const generatedQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(currentUrl)}&qzone=1&format=svg&bgcolor=f5f5f5&color=008080`;
+      setQrCodeUrl(generatedQrUrl);
+    }
   }, []);
 
-  if (!url) {
-    return <Skeleton className="h-[150px] w-[150px] rounded-lg" />;
+  if (!qrCodeUrl) {
+    return <Skeleton className="h-[150px] w-[150px] rounded-lg bg-gray-200" />;
   }
 
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}&qzone=1&format=svg`;
-
   return (
-    <div className="p-2 bg-white rounded-lg shadow-md">
+    <div className="p-2 bg-background rounded-lg shadow-md">
       <Image
         src={qrCodeUrl}
         alt="QR code for presentation"

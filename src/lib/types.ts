@@ -1,13 +1,19 @@
+import type { Timestamp } from "firebase/firestore";
+
 export interface Presentation {
+  id: string;
+  userId: string;
   title: string;
   description: string;
   fileUrl: string;
+  createdAt: Timestamp;
 }
 
 export interface TeamMember {
+  id:string;
   name: string;
   title: string;
-  photoUrl: string;
+  photoUrl?: string;
   description?: string;
   linkedin?: string;
   email?: string;
@@ -19,8 +25,10 @@ export interface QAConfig {
   description: string;
 }
 
-export interface SubmittedQuestion {
+export interface Question {
+  id: string;
   question: string;
   email: string;
   category: string;
+  createdAt: Timestamp | Date; // Allow both for optimistic updates
 }

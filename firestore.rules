@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /presentations/{presentationId} {
+      // Allow public read for the main presentation data
+      allow get: if true;
+      
+      // Allow only the owner to create, update, or delete
+      allow create, update, delete: if request.auth != null && request.auth.uid == request.resource.data.userId;
+
+      match /team/{memberId} {
+        // Allow public read for team members
+        allow get: if true;
+        // Allow only the presentation owner to manage team members
+        allow write: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/presentations/$(presentationId)).data.userId;
+      }
+
+      match /questions/{questionId} {
+        // Allow anyone to create (submit) a question
+        allow create: if true;
+        
+        // Allow public read for questions
+        allow get: if true;
+
+        // Allow only the presentation owner to update or delete questions
+        allow update, delete: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/presentations/$(presentationId)).data.userId;
+      }
+    }
+  }
+}
