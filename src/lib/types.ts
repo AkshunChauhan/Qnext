@@ -8,6 +8,7 @@ export interface TeamMember {
   name: string;
   title: string;
   photoUrl: string;
+  description?: string;
   linkedin?: string;
   email?: string;
   phone?: string;
