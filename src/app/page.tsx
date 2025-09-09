@@ -41,12 +41,12 @@ export default async function Home() {
       </header>
       <main className="flex-1">
         <div className="container mx-auto px-4 py-8 md:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-3 lg:gap-12 gap-8">
-            <div className="lg:col-span-2 space-y-8">
+          <div className="grid grid-cols-1 gap-8">
+            <div className="space-y-8">
               <PresentationSection data={presentationData} />
               <QaSection data={qaData} />
             </div>
-            <div className="lg:col-span-1">
+            <div>
               <TeamSection data={teamData} />
             </div>
           </div>
