@@ -56,6 +56,12 @@ export default async function Home({ searchParams }: HomeProps) {
   const presentationId = searchParams.presentation as string;
   const { presentationData, teamData, qaData, questions } = await getData(presentationId);
 
+  const customThemeStyle = presentationData?.theme ? {
+      "--background": presentationData.theme.background,
+      "--primary": presentationData.theme.primary,
+      "--accent": presentationData.theme.accent,
+  } as React.CSSProperties : {};
+
   if (!presentationData || !qaData) {
     return (
       <div className="flex flex-col min-h-dvh bg-background">
@@ -91,7 +97,7 @@ export default async function Home({ searchParams }: HomeProps) {
   }
 
   return (
-    <div className="flex flex-col min-h-dvh bg-background">
+    <div className="flex flex-col min-h-dvh bg-background" style={customThemeStyle}>
       <header className="py-4 px-4 md:px-6 bg-card border-b">
         <div className="container mx-auto flex items-center justify-between">
             <div className="flex items-center gap-2">

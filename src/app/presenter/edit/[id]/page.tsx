@@ -27,7 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Loader2, ArrowLeft, Save, PlusCircle, Trash2, ExternalLink } from "lucide-react";
+import { Loader2, ArrowLeft, Save, PlusCircle, Trash2, ExternalLink, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Presentation, TeamMember, Question } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
@@ -43,14 +43,23 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { cn } from "@/lib/utils";
+
+const themes = [
+    { name: 'Default', primary: '180 100% 25.1%', background: '0 0% 96.1%', accent: '240 67% 97%' },
+    { name: 'Forest', primary: '140 60% 30%', background: '140 10% 95%', accent: '140 20% 85%' },
+    { name: 'Ocean', primary: '210 80% 45%', background: '210 30% 96%', accent: '210 50% 90%' },
+    { name: 'Sunset', primary: '25 90% 50%', background: '35 50% 97%', accent: '30 90% 92%' },
+    { name: 'Charcoal', primary: '220 15% 40%', background: '0 0% 98%', accent: '220 10% 93%' },
+    { name: 'Sakura', primary: '340 80% 60%', background: '340 30% 97%', accent: '340 70% 94%' },
+];
+
 
 function formatQuestionTimestamp(timestamp: any) {
   if (!timestamp) return 'Just now';
-  // Check if it's a Firestore Timestamp
   if (timestamp.toDate) {
     return timestamp.toDate().toLocaleString();
   }
-  // Fallback for cases where it might be a regular Date object
   if (timestamp instanceof Date) {
     return timestamp.toLocaleString();
   }
@@ -86,7 +95,6 @@ export default function EditPresentationPage() {
     if (!user) return;
     setLoading(true);
     try {
-      // Fetch Presentation
       const presRef = doc(db, "presentations", presentationId);
       const presSnap = await getDoc(presRef);
       if (presSnap.exists() && presSnap.data().userId === user.uid) {
@@ -97,12 +105,10 @@ export default function EditPresentationPage() {
         return;
       }
 
-      // Fetch Team
       const teamRef = collection(db, "presentations", presentationId, "team");
       const teamSnap = await getDocs(teamRef);
       setTeam(teamSnap.docs.map(d => ({ id: d.id, ...d.data() } as TeamMember)));
 
-      // Fetch Questions
       const questionsQuery = query(collection(db, "presentations", presentationId, "questions"), orderBy("createdAt", "desc"));
       const qSnap = await getDocs(questionsQuery);
       setQuestions(qSnap.docs.map(d => ({ id: d.id, ...d.data() } as Question)));
@@ -114,6 +120,11 @@ export default function EditPresentationPage() {
       setLoading(false);
     }
   };
+  
+  const handleThemeSelect = (theme: typeof themes[0]) => {
+    if (!presentation) return;
+    setPresentation({ ...presentation, theme });
+  };
 
   const handleSave = async () => {
     if (!presentation) return;
@@ -124,6 +135,7 @@ export default function EditPresentationPage() {
         title: presentation.title,
         description: presentation.description,
         fileUrl: presentation.fileUrl,
+        theme: presentation.theme || null,
       });
       toast({ title: "Success", description: "Presentation updated." });
     } catch (error) {
@@ -150,7 +162,6 @@ export default function EditPresentationPage() {
   }
 
   if (!presentation) {
-    // This state is briefly visible before redirection, so a simple message is fine.
     return null;
   }
 
@@ -216,6 +227,35 @@ export default function EditPresentationPage() {
             </CardContent>
           </Card>
           
+           <Card>
+            <CardHeader>
+              <CardTitle>Theme Customization</CardTitle>
+              <CardDescription>Select a color scheme for your presentation page.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {themes.map((theme) => (
+                  <div key={theme.name} onClick={() => handleThemeSelect(theme)} className="cursor-pointer">
+                    <div className="p-1 border-2 rounded-lg"
+                         style={{ borderColor: presentation.theme?.name === theme.name ? `hsl(${theme.primary})` : 'transparent' }}>
+                      <div className="flex items-center gap-2 rounded-md p-3" style={{ backgroundColor: `hsl(${theme.background})` }}>
+                         <div className="w-6 h-6 rounded-full" style={{ backgroundColor: `hsl(${theme.primary})` }} />
+                         <div className="flex-1">
+                            <div className="w-full h-3 rounded-full" style={{ backgroundColor: `hsl(${theme.accent})` }}/>
+                         </div>
+                      </div>
+                    </div>
+                    <div className="mt-2 text-sm font-medium text-center flex items-center justify-center gap-2">
+                        {theme.name}
+                        {presentation.theme?.name === theme.name && <Check className="h-4 w-4 text-primary" />}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+
           <Card>
              <CardHeader>
               <CardTitle>Audience Questions</CardTitle>

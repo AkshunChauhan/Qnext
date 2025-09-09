@@ -7,6 +7,12 @@ export interface Presentation {
   description: string;
   fileUrl: string;
   createdAt: Timestamp;
+  theme?: {
+    name: string;
+    primary: string;
+    background: string;
+    accent: string;
+  };
 }
 
 export interface TeamMember {
