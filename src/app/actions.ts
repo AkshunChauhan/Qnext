@@ -17,10 +17,13 @@ export async function submitQuestion(values: FormData) {
   }
 
   const { question, email } = validatedFields.data;
-
-  // The AI categorization has been removed as requested.
-  // You can add it back or implement other logic here.
   
+  // Here you would typically save the question to a database.
+  // Since we are moving towards a database-driven approach,
+  // we'll update this later to save to Firestore.
+  
+  console.log("New question submitted:", { question, email });
+
   return {
     question,
     email,

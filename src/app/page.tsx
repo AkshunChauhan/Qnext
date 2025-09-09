@@ -1,10 +1,12 @@
 import path from 'path';
 import fs from 'fs/promises';
+import Link from 'next/link';
 import { PresentationSection } from '@/components/presentation-section';
 import { TeamSection } from '@/components/team-section';
 import { QaSection } from '@/components/qa-section';
 import { Presentation, TeamMember, QAConfig } from '@/lib/types';
-import { Code2 } from 'lucide-react';
+import { Code2, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 async function getData() {
   const dataDirectory = path.join(process.cwd(), 'public/data');
@@ -37,6 +39,12 @@ export default async function Home() {
                 PresoConnect
               </h1>
             </div>
+            <Link href="/login">
+              <Button variant="outline">
+                <User className="mr-2" />
+                Presenter Login
+              </Button>
+            </Link>
         </div>
       </header>
       <main className="flex-1">
@@ -45,8 +53,6 @@ export default async function Home() {
             <div className="space-y-8">
               <PresentationSection data={presentationData} />
               <QaSection data={qaData} />
-            </div>
-            <div>
               <TeamSection data={teamData} />
             </div>
           </div>
