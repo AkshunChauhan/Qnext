@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import type { QAConfig, Question } from "@/lib/types";
-import { submitQuestion } from "@/app/actions";
+import { submitQuestion, getQuestions } from "@/app/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -15,10 +15,10 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, MessageCircleQuestion, Send, User } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface QaSectionProps {
   data: QAConfig;
-  submittedQuestions: Question[];
   presentationId: string;
 }
 
@@ -60,13 +60,14 @@ function formatQuestionTimestamp(timestamp: any): string {
   return Math.floor(seconds) + "s ago";
 }
 
-export function QaSection({ data, submittedQuestions, presentationId }: QaSectionProps) {
+export function QaSection({ data, presentationId }: QaSectionProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const { toast } = useToast();
+  const [questions, setQuestions] = useState<Question[]>([]);
 
   const [optimisticQuestions, addOptimisticQuestion] = useOptimistic<Question[], Question>(
-    (submittedQuestions || []).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
+    questions,
     (state, newQuestion) => [...state, newQuestion]
   );
 
@@ -76,12 +77,18 @@ export function QaSection({ data, submittedQuestions, presentationId }: QaSectio
   });
 
   useEffect(() => {
+    const fetchQuestions = async () => {
+      const fetchedQuestions = await getQuestions(presentationId);
+      setQuestions(fetchedQuestions.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()));
+    };
+    fetchQuestions();
+
     const savedEmail = localStorage.getItem("presoconnect_user_email");
     if (savedEmail) {
       setUserEmail(savedEmail);
       form.setValue("email", savedEmail);
     }
-  }, [form]);
+  }, [presentationId, form]);
 
   async function onSubmit(values: FormData) {
     const emailToSubmit = userEmail || values.email;
@@ -200,6 +207,41 @@ export function QaSection({ data, submittedQuestions, presentationId }: QaSectio
             </div>
           </form>
         </Form>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function QaSectionSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-8 w-1/4 mb-2" />
+        <Skeleton className="h-4 w-3/4" />
+      </CardHeader>
+      <CardContent>
+        <div className="h-[450px] overflow-y-auto space-y-6 pr-4 pb-4 border rounded-lg">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="flex items-start gap-3">
+              <Skeleton className="h-10 w-10 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-12 w-full" />
+                <div className="flex justify-between">
+                  <Skeleton className="h-4 w-1/4" />
+                  <Skeleton className="h-4 w-1/4" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <Separator className="my-6" />
+        <div className="space-y-4">
+            <Skeleton className="h-20 w-full" />
+            <div className="flex gap-4">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-1/3" />
+            </div>
+        </div>
       </CardContent>
     </Card>
   );

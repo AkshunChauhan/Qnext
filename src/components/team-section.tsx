@@ -1,4 +1,3 @@
-"use client"
 import type { TeamMember } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,12 +10,23 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { db } from "@/lib/firebase";
+import { collection, getDocs } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface TeamSectionProps {
-  data: TeamMember[];
+  presentationId: string;
 }
 
-export function TeamSection({ data }: TeamSectionProps) {
+async function getTeamData(presentationId: string): Promise<TeamMember[]> {
+  const teamRef = collection(db, 'presentations', presentationId, 'team');
+  const teamSnap = await getDocs(teamRef);
+  return teamSnap.docs.map(d => ({ id: d.id, ...d.data() } as TeamMember));
+}
+
+export async function TeamSection({ presentationId }: TeamSectionProps) {
+  const data = await getTeamData(presentationId);
+
   if (!data || data.length === 0) {
     return (
        <Card>
@@ -98,6 +108,28 @@ export function TeamSection({ data }: TeamSectionProps) {
               </div>
             </DialogContent>
           </Dialog>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function TeamSectionSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-8 w-1/2" />
+        <Skeleton className="h-4 w-3/4" />
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="flex items-center gap-4">
+            <Skeleton className="h-16 w-16 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-[150px]" />
+              <Skeleton className="h-4 w-[100px]" />
+            </div>
+          </div>
         ))}
       </CardContent>
     </Card>
