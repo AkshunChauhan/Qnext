@@ -7,14 +7,13 @@ import * as z from "zod";
 import type { QAConfig, Question } from "@/lib/types";
 import { submitQuestion } from "@/app/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, MessageCircleQuestion, Send, User } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 interface QaSectionProps {
@@ -25,52 +24,92 @@ interface QaSectionProps {
 
 const formSchema = z.object({
   question: z.string().min(10, "Question must be at least 10 characters long."),
-  email: z.string().email("Please provide a valid email address."),
+  email: z.string().email("Please provide a valid email address.").optional().or(z.literal('')),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
+function formatQuestionTimestamp(timestamp: any): string {
+  if (!timestamp) return 'Just now';
+  let date: Date;
+  if (timestamp.toDate) {
+    date = timestamp.toDate();
+  } else if (timestamp instanceof Date) {
+    date = timestamp;
+  } else if (typeof timestamp === 'string' || typeof timestamp === 'number') {
+    date = new Date(timestamp);
+  } else {
+    return 'Invalid date';
+  }
+  if (isNaN(date.getTime())) {
+    return 'Invalid date';
+  }
+  const now = new Date();
+  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  if (seconds < 10) return "Just now";
+  let interval = seconds / 31536000;
+  if (interval > 1) return Math.floor(interval) + "y ago";
+  interval = seconds / 2592000;
+  if (interval > 1) return Math.floor(interval) + "mo ago";
+  interval = seconds / 86400;
+  if (interval > 1) return Math.floor(interval) + "d ago";
+  interval = seconds / 3600;
+  if (interval > 1) return Math.floor(interval) + "h ago";
+  interval = seconds / 60;
+  if (interval > 1) return Math.floor(interval) + "m ago";
+  return Math.floor(seconds) + "s ago";
+}
+
 export function QaSection({ data, submittedQuestions, presentationId }: QaSectionProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const { toast } = useToast();
 
   const [optimisticQuestions, addOptimisticQuestion] = useOptimistic<Question[], Question>(
-     // Ensure submittedQuestions is always an array
-    (submittedQuestions || []).sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0)),
-    (state, newQuestion) => [newQuestion, ...state]
+    (submittedQuestions || []).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
+    (state, newQuestion) => [...state, newQuestion]
   );
-  
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      question: "",
-      email: "",
-    },
+    defaultValues: { question: "", email: "" },
   });
 
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("presoconnect_user_email");
+    if (savedEmail) {
+      setUserEmail(savedEmail);
+      form.setValue("email", savedEmail);
+    }
+  }, [form]);
+
   async function onSubmit(values: FormData) {
+    const emailToSubmit = userEmail || values.email;
+
+    if (!emailToSubmit) {
+      form.setError("email", { type: "manual", message: "Please provide your email for the first question." });
+      return;
+    }
+
     setIsSubmitting(true);
-    
-    const newQuestion: Question = {
-        id: Math.random().toString(), // temporary id
-        question: values.question,
-        email: values.email,
-        category: "Categorizing...",
-        createdAt: new Date(),
-    };
-    
-    addOptimisticQuestion(newQuestion);
-    form.reset();
+
+    if (!userEmail && values.email) {
+      localStorage.setItem("presoconnect_user_email", values.email);
+      setUserEmail(values.email);
+    }
+
+    addOptimisticQuestion({
+      id: Math.random().toString(),
+      question: values.question,
+      email: emailToSubmit,
+      createdAt: new Date(),
+    });
+    form.reset({ question: "", email: userEmail || "" });
 
     try {
-      const result = await submitQuestion({...values, presentationId});
-      if (result.success) {
-        toast({
-          title: "Question Submitted!",
-          description: "We've received your question and it's now visible below.",
-        });
-      } else {
-         throw new Error(result.message);
+      const result = await submitQuestion({ ...values, email: emailToSubmit, presentationId });
+      if (!result.success) {
+        throw new Error(result.message);
       }
     } catch (error) {
       console.error("Failed to submit question:", error);
@@ -79,8 +118,6 @@ export function QaSection({ data, submittedQuestions, presentationId }: QaSectio
         title: "Submission Failed",
         description: "Something went wrong. Please refresh and try again.",
       });
-      // Note: Reverting optimistic update might be complex due to server-side state.
-      // The simplest approach is to rely on revalidation or a page refresh.
     } finally {
       setIsSubmitting(false);
     }
@@ -89,80 +126,80 @@ export function QaSection({ data, submittedQuestions, presentationId }: QaSectio
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline text-3xl md:text-4xl">{data.title}</CardTitle>
+        <CardTitle className="font-headline text-3xl md:text-4xl flex items-center gap-2">
+          <MessageCircleQuestion className="h-8 w-8 text-primary" />
+          {data.title}
+        </CardTitle>
         <CardDescription className="text-base">{data.description}</CardDescription>
       </CardHeader>
       <CardContent>
+        <div className="h-[450px] overflow-y-auto space-y-6 pr-4 pb-4 border rounded-lg">
+          <AnimatePresence initial={false}>
+            {optimisticQuestions.map((q, index) => (
+              <motion.div
+                key={q.id}
+                layout
+                initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+                transition={{ type: "spring", stiffness: 300, damping: 30, delay: index * 0.05 }}
+                className="flex items-start gap-3"
+              >
+                <div className="bg-muted rounded-full h-10 w-10 flex-shrink-0 flex items-center justify-center text-muted-foreground">
+                  <User className="h-5 w-5" />
+                </div>
+                <div className="flex-1">
+                  <div className="px-4 py-3 rounded-lg bg-muted text-foreground">
+                    <p className="font-medium leading-relaxed">{q.question}</p>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1.5 px-1 flex justify-between">
+                    <span>{q.email}</span>
+                    <span>{formatQuestionTimestamp(q.createdAt)}</span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+
+        <Separator className="my-6" />
+
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="question"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your Question</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="What would you like to know?" {...field} className="text-base"/>
+                    <Textarea placeholder="Type your question here..." {...field} className="text-base" rows={3} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Email</FormLabel>
-                  <FormControl>
-                    <Input type="email" placeholder="name@example.com" {...field} className="text-base"/>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+            <div className="flex flex-col sm:flex-row gap-4">
+              {!userEmail && (
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormControl>
+                          <Input type="email" placeholder="Your email for context" {...field} className="text-base" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
               )}
-            />
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Submit Question
-            </Button>
+              <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
+                {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                Send Question
+              </Button>
+            </div>
           </form>
         </Form>
-
-        {(optimisticQuestions?.length ?? 0) > 0 && (
-          <div className="mt-8">
-            <Separator className="my-6" />
-            <h3 className="text-xl font-semibold mb-4">Submitted Questions</h3>
-            <div className="space-y-4">
-              <AnimatePresence initial={false}>
-                {optimisticQuestions.map((q, index) => (
-                   <motion.div
-                    key={q.id}
-                    layout
-                    initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 300,
-                      damping: 30,
-                      delay: index * 0.05
-                    }}
-                    className="p-4 rounded-lg border bg-card"
-                  >
-                    <p className="font-medium text-foreground">{q.question}</p>
-                    <Badge 
-                      variant={q.category === "Categorizing..." ? "outline" : "secondary"} 
-                      className="mt-2"
-                    >
-                      {q.category === "Categorizing..." && <Loader2 className="mr-1 h-3 w-3 animate-spin"/>}
-                      {q.category}
-                    </Badge>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          </div>
-        )}
       </CardContent>
     </Card>
   );

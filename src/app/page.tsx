@@ -3,7 +3,7 @@ import { PresentationSection } from '@/components/presentation-section';
 import { TeamSection } from '@/components/team-section';
 import { QaSection } from '@/components/qa-section';
 import type { Presentation, TeamMember, QAConfig, Question } from '@/lib/types';
-import { Code2, User, Home as HomeIcon, QrCode } from 'lucide-react';
+import { Code2, User, Home as HomeIcon, QrCode, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { collection, getDocs, doc, getDoc, query, orderBy } from 'firebase/firestore';
@@ -38,10 +38,17 @@ async function getData(presentationId?: string) {
   const teamRef = collection(db, 'presentations', presentationId, 'team');
   const teamSnap = await getDocs(teamRef);
   const teamData = teamSnap.docs.map(d => ({ id: d.id, ...d.data() } as TeamMember));
-  
+
   const questionsQuery = query(collection(db, 'presentations', presentationId, 'questions'), orderBy('createdAt', 'desc'));
   const questionsSnap = await getDocs(questionsQuery);
-  const questions = questionsSnap.docs.map(d => ({ id: d.id, ...d.data() } as Question));
+  const questions = questionsSnap.docs.map(d => {
+    const data = d.data();
+    return {
+      id: d.id,
+      ...data,
+      createdAt: data.createdAt.toDate().toISOString(),
+    } as Question;
+  });
 
 
   const qaConfig: QAConfig = {
@@ -57,9 +64,9 @@ export default async function Home({ searchParams }: HomeProps) {
   const { presentationData, teamData, qaData, questions } = await getData(presentationId);
 
   const customThemeStyle = presentationData?.theme ? {
-      "--background": presentationData.theme.background,
-      "--primary": presentationData.theme.primary,
-      "--accent": presentationData.theme.accent,
+      "--background": `hsl(${presentationData.theme.background})`,
+      "--primary": `hsl(${presentationData.theme.primary})`,
+      "--accent": `hsl(${presentationData.theme.accent})`,
   } as React.CSSProperties : {};
 
   if (!presentationData || !qaData) {
@@ -73,12 +80,6 @@ export default async function Home({ searchParams }: HomeProps) {
                 PresoConnect
               </h1>
             </div>
-            <Link href="/login">
-              <Button variant="outline">
-                <User className="mr-2 h-4 w-4" />
-                Presenter Login
-              </Button>
-            </Link>
           </div>
         </header>
         <main className="flex-1 flex items-center justify-center p-4">
@@ -123,12 +124,12 @@ export default async function Home({ searchParams }: HomeProps) {
                     </div>
                 </DialogContent>
               </Dialog>
-              <Link href="/login">
+              <a href={presentationData.fileUrl} download>
                 <Button variant="outline" size="sm">
-                  <User className="mr-0 sm:mr-2 h-4 w-4" />
-                  <span className="hidden sm:inline">Presenter Login</span>
+                    <Download className="mr-0 sm:mr-2 h-4 w-4" />
+                    <span className="hidden sm:inline">Download</span>
                 </Button>
-              </Link>
+              </a>
             </div>
         </div>
       </header>
@@ -137,8 +138,8 @@ export default async function Home({ searchParams }: HomeProps) {
           <div className="grid grid-cols-1 gap-8">
             <div className="space-y-8">
               <PresentationSection data={presentationData} />
-              <QaSection data={qaData} submittedQuestions={questions} presentationId={presentationId} />
               <TeamSection data={teamData} />
+              <QaSection data={qaData} submittedQuestions={questions} presentationId={presentationId} />
             </div>
           </div>
         </div>

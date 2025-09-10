@@ -1,22 +1,22 @@
-import type { Timestamp } from "firebase/firestore";
+import { Timestamp } from "firebase/firestore";
 
 export interface Presentation {
   id: string;
-  userId: string;
   title: string;
   description: string;
   fileUrl: string;
-  createdAt: Timestamp;
+  userId: string;
   theme?: {
     name: string;
     primary: string;
+    primaryForeground: string;
     background: string;
     accent: string;
-  };
+  } | null;
 }
 
 export interface TeamMember {
-  id:string;
+  id: string;
   name: string;
   title: string;
   photoUrl?: string;
@@ -26,15 +26,14 @@ export interface TeamMember {
   phone?: string;
 }
 
-export interface QAConfig {
-  title: string;
-  description: string;
-}
-
 export interface Question {
   id: string;
   question: string;
   email: string;
-  category: string;
-  createdAt: Timestamp | Date; // Allow both for optimistic updates
+  createdAt: any; // Can be Date or Firestore Timestamp
+}
+
+export interface QAConfig {
+  title: string;
+  description: string;
 }

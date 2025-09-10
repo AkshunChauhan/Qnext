@@ -2,10 +2,8 @@
 
 import { z } from "zod";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, serverTimestamp, updateDoc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { revalidatePath } from "next/cache";
-import { categorizeQuestion } from "@/ai/flows/categorize-questions";
-
 
 const formSchema = z.object({
   question: z.string().min(10, "Question must be at least 10 characters long."),
@@ -19,33 +17,23 @@ export async function submitQuestion(values: FormData) {
   const validatedFields = formSchema.safeParse(values);
 
   if (!validatedFields.success) {
-    throw new Error("Invalid form data.");
+    return {
+      success: false,
+      message: "Invalid form data.",
+    };
   }
 
   const { question, email, presentationId } = validatedFields.data;
 
   try {
     const questionsColRef = collection(db, "presentations", presentationId, "questions");
-    const docRef = await addDoc(questionsColRef, {
+    await addDoc(questionsColRef, {
       question,
       email,
-      category: "General Inquiry", // Default category
       createdAt: serverTimestamp(),
     });
 
     revalidatePath(`/?presentation=${presentationId}`);
-    
-    // Asynchronously categorize the question without blocking the response
-    categorizeQuestion({ question }).then(async (result) => {
-        if(result.category) {
-            await updateDoc(docRef, { category: result.category });
-            revalidatePath(`/?presentation=${presentationId}`);
-        }
-    }).catch(error => {
-        // Log the error but don't fail the submission
-        console.error("AI categorization failed:", error);
-    });
-
 
     return {
       success: true,

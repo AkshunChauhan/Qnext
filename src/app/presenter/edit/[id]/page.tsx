@@ -55,26 +55,60 @@ import {
 } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-
 const themes = [
-    { name: 'Default', primary: '180 100% 25.1%', background: '0 0% 96.1%', accent: '240 67% 97%' },
-    { name: 'Forest', primary: '140 60% 30%', background: '140 10% 95%', accent: '140 20% 85%' },
-    { name: 'Ocean', primary: '210 80% 45%', background: '210 30% 96%', accent: '210 50% 90%' },
-    { name: 'Sunset', primary: '25 90% 50%', background: '35 50% 97%', accent: '30 90% 92%' },
-    { name: 'Charcoal', primary: '220 15% 40%', background: '0 0% 98%', accent: '220 10% 93%' },
-    { name: 'Sakura', primary: '340 80% 60%', background: '340 30% 97%', accent: '340 70% 94%' },
+    { name: 'Default', primary: '222.2 47.4% 11.2%', primaryForeground: '210 40% 98%', background: '0 0% 100%', accent: '210 40% 96.1%' },
+    { name: 'Forest', primary: '142.1 76.2% 36.3%', primaryForeground: '142.1 15% 95%', background: '140 10% 97%', accent: '142.1 76.2% 36.3%' },
+    { name: 'Ocean', primary: '205 90.2% 46.1%', primaryForeground: '205 15% 95%', background: '210 30% 98%', accent: '205 90.2% 46.1%' },
+    { name: 'Sunset', primary: '24.6 95% 53.1%', primaryForeground: '24.6 15% 95%', background: '30 50% 98%', accent: '24.6 95% 53.1%' },
+    { name: 'Charcoal', primary: '220 13% 22%', primaryForeground: '220 15% 95%', background: '220 10% 97%', accent: '220 13% 22%' },
+    { name: 'Sakura', primary: '335.4 92.2% 61.4%', primaryForeground: '335.4 15% 95%', background: '340 30% 98%', accent: '335.4 92.2% 61.4%' },
 ];
 
-
-function formatQuestionTimestamp(timestamp: any) {
+function formatQuestionTimestamp(timestamp: any): string {
   if (!timestamp) return 'Just now';
+
+  let date: Date;
   if (timestamp.toDate) {
-    return timestamp.toDate().toLocaleString();
+    date = timestamp.toDate();
+  } else if (timestamp instanceof Date) {
+    date = timestamp;
+  } else if (typeof timestamp === 'string' || typeof timestamp === 'number') {
+    date = new Date(timestamp);
+  } else {
+    return 'Invalid date';
   }
-  if (timestamp instanceof Date) {
-    return timestamp.toLocaleString();
+
+  if (isNaN(date.getTime())) {
+    return 'Invalid date';
   }
-  return 'Invalid date';
+
+  const now = new Date();
+  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+  let interval = seconds / 31536000;
+  if (interval > 1) {
+    return Math.floor(interval) + " years ago";
+  }
+  interval = seconds / 2592000;
+  if (interval > 1) {
+    return Math.floor(interval) + " months ago";
+  }
+  interval = seconds / 86400;
+  if (interval > 1) {
+    return Math.floor(interval) + " days ago";
+  }
+  interval = seconds / 3600;
+  if (interval > 1) {
+    return Math.floor(interval) + " hours ago";
+  }
+  interval = seconds / 60;
+  if (interval > 1) {
+    return Math.floor(interval) + " minutes ago";
+  }
+  if (seconds < 10) {
+      return "Just now"
+  }
+  return Math.floor(seconds) + " seconds ago";
 }
 
 
@@ -281,27 +315,27 @@ export default function EditPresentationPage() {
             </CardContent>
           </Card>
           
-           <Card>
+          <Card>
             <CardHeader>
               <CardTitle>Theme Customization</CardTitle>
               <CardDescription>Select a color scheme for your presentation page.</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                 {themes.map((theme) => (
-                  <div key={theme.name} onClick={() => handleThemeSelect(theme)} className="cursor-pointer">
-                    <div className="p-1 border-2 rounded-lg"
-                         style={{ borderColor: presentation.theme?.name === theme.name ? `hsl(${theme.primary})` : 'transparent' }}>
-                      <div className="flex items-center gap-2 rounded-md p-3" style={{ backgroundColor: `hsl(${theme.background})` }}>
-                         <div className="w-6 h-6 rounded-full" style={{ backgroundColor: `hsl(${theme.primary})` }} />
-                         <div className="flex-1">
-                            <div className="w-full h-3 rounded-full" style={{ backgroundColor: `hsl(${theme.accent})` }}/>
-                         </div>
+                  <div key={theme.name} onClick={() => handleThemeSelect(theme)} className="cursor-pointer group">
+                    <div 
+                      className="p-1 border-2 rounded-lg transition-all" 
+                      style={{ borderColor: presentation.theme?.name === theme.name ? `hsl(${theme.primary})` : 'transparent' }}
+                    >
+                      <div className="flex flex-col items-center gap-2 rounded-md p-3 transition-all" style={{ backgroundColor: `hsl(${theme.background})` }}>
+                        <div className="w-8 h-8 rounded-full" style={{ backgroundColor: `hsl(${theme.primary})` }} />
+                        <div className="w-full h-4 rounded-full mt-2" style={{ backgroundColor: `hsl(${theme.accent})` }}/>
                       </div>
                     </div>
-                    <div className="mt-2 text-sm font-medium text-center flex items-center justify-center gap-2">
-                        {theme.name}
-                        {presentation.theme?.name === theme.name && <Check className="h-4 w-4 text-primary" />}
+                    <div className="mt-2 text-sm font-medium text-center flex items-center justify-center gap-2 transition-all">
+                      {theme.name}
+                      {presentation.theme?.name === theme.name && <Check className="h-4 w-4 text-primary" />}
                     </div>
                   </div>
                 ))}
@@ -431,7 +465,6 @@ export default function EditPresentationPage() {
                              <p className="font-medium text-foreground">{q.question}</p>
                              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 text-sm text-muted-foreground">
                                 <span>{q.email}</span>
-                                <Badge variant="secondary">{q.category}</Badge>
                                 <span>{formatQuestionTimestamp(q.createdAt)}</span>
                              </div>
                            </div>
