@@ -39,11 +39,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, LogOut, PlusCircle, Share2, Trash2 } from "lucide-react";
+import { Loader2, LogOut, PlusCircle, Share2, Trash2, Edit } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 export default function PresenterPage() {
   const { user, loading } = useAuth();
@@ -55,7 +55,6 @@ export default function PresenterPage() {
   const [newPresentationTitle, setNewPresentationTitle] = useState("");
   const [newPresentationDesc, setNewPresentationDesc] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
 
   useEffect(() => {
     if (!loading && !user) {
@@ -103,9 +102,7 @@ export default function PresenterPage() {
         fileUrl: "",
         createdAt: serverTimestamp(),
       });
-      // Immediately navigate to the edit page for the new presentation
       router.push(`/presenter/edit/${docRef.id}`);
-      
       setNewPresentationTitle("");
       setNewPresentationDesc("");
       setIsDialogOpen(false);
@@ -145,61 +142,60 @@ export default function PresenterPage() {
 
   if (loading || !user) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
     <div className="flex flex-col min-h-dvh bg-background">
-      <header className="py-4 px-4 md:px-6 bg-card border-b">
+      <header className="py-3 px-4 sm:px-6 bg-card border-b sticky top-0 z-10">
         <div className="container mx-auto flex items-center justify-between">
           <h1 className="text-xl font-bold">Presenter Dashboard</h1>
-          <Button variant="outline" onClick={handleLogout}>
-            <LogOut className="mr-2 h-4 w-4" />
-            Logout
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeSwitcher />
+            <Button variant="outline" size="sm" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+          </div>
         </div>
       </header>
-      <main className="flex-1 p-4 md:p-6">
+      <main className="flex-1 p-4 sm:p-6">
         <div className="container mx-auto">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
             <h2 className="text-2xl font-bold">Your Presentations</h2>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button>
+                <Button className="w-full sm:w-auto">
                   <PlusCircle className="mr-2 h-4 w-4" /> Create New
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
+              <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                   <DialogTitle>Create New Presentation</DialogTitle>
                   <DialogDescription>
-                    Fill in the details for your new presentation. You can add more details later.
+                    Fill in the details below. You can add more info after creation.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
-                  <div className="grid w-full items-center gap-2">
-                    <Label htmlFor="title">
-                      Title <span className="text-destructive">*</span>
-                    </Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="title">Title <span className="text-destructive">*</span></Label>
                     <Input
                       id="title"
                       value={newPresentationTitle}
                       onChange={(e) => setNewPresentationTitle(e.target.value)}
-                      placeholder="e.g. Q3 Marketing Review"
+                      placeholder="e.g. Q4 Business Results"
                     />
                   </div>
-                  <div className="grid w-full items-center gap-2">
-                    <Label htmlFor="description">
-                      Description
-                    </Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Description</Label>
                     <Textarea
                       id="description"
                       value={newPresentationDesc}
                       onChange={(e) => setNewPresentationDesc(e.target.value)}
-                       placeholder="A brief summary of what this presentation is about."
+                      placeholder="A brief summary of what this presentation is about."
                     />
                   </div>
                 </div>
@@ -221,62 +217,61 @@ export default function PresenterPage() {
           </div>
 
           {isLoadingPresentations ? (
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                  {[...Array(3)].map((_, i) => (
                     <Card key={i}>
                         <CardHeader>
-                            <Skeleton className="h-6 w-3/4" />
+                            <Skeleton className="h-6 w-3/4 mb-2" />
+                            <Skeleton className="h-4 w-full" />
                             <Skeleton className="h-4 w-1/2" />
                         </CardHeader>
-                        <CardFooter className="flex justify-between">
-                           <Skeleton className="h-10 w-24" />
-                           <Skeleton className="h-10 w-20" />
+                        <CardFooter className="flex justify-end gap-2">
+                           <Skeleton className="h-9 w-20" />
+                           <Skeleton className="h-9 w-20" />
                         </CardFooter>
                     </Card>
                 ))}
             </div>
           ) : presentations.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {presentations.map((p) => (
                 <Card key={p.id} className="flex flex-col">
-                  <CardHeader className="flex-grow">
-                    <CardTitle className="truncate">{p.title}</CardTitle>
-                    <CardDescription className="line-clamp-2">{p.description || 'No description provided.'}</CardDescription>
+                  <CardHeader className="flex-grow pb-4">
+                    <CardTitle className="text-lg font-semibold truncate">{p.title}</CardTitle>
+                    <CardDescription className="text-sm text-muted-foreground line-clamp-2 h-[40px]">{p.description || 'No description.'}</CardDescription>
                   </CardHeader>
-                  <CardFooter className="flex justify-between items-center">
+                  <CardFooter className="flex justify-end items-center gap-2 pt-4 border-t">
                      <Button variant="outline" size="sm" onClick={() => handleShare(p.id)}>
                         <Share2 className="mr-2 h-4 w-4" /> Share
                     </Button>
-                     <div className="flex items-center gap-2">
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                             <Button variant="ghost" size="icon">
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                             </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This will permanently delete the presentation and all its data. This action cannot be undone.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeletePresentation(p.id)}>Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                         <Link href={`/presenter/edit/${p.id}`} passHref>
-                            <Button asChild><a>Edit</a></Button>
-                        </Link>
-                     </div>
+                     <Link href={`/presenter/edit/${p.id}`} passHref>
+                        <Button size="sm"><Edit className="mr-2 h-4 w-4"/>Edit</Button>
+                    </Link>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="destructive" size="icon">
+                              <Trash2 className="h-4 w-4" />
+                           </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently delete your presentation and all associated data. This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeletePresentation(p.id)}>Delete Forever</AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                   </CardFooter>
                 </Card>
               ))}
             </div>
           ) : (
-            <div className="text-center p-8 py-16 bg-card rounded-lg border-2 border-dashed">
+            <div className="text-center p-8 sm:py-16 bg-card rounded-lg border-2 border-dashed">
               <h3 className="text-xl font-semibold">No presentations yet!</h3>
               <p className="text-muted-foreground mt-2 mb-4 max-w-sm mx-auto">
                 Click the "Create New" button to get started and build your first presentation.
