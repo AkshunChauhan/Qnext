@@ -14,6 +14,7 @@ import {
   deleteDoc,
   query,
   orderBy,
+  onSnapshot
 } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -93,40 +94,54 @@ export default function EditPresentationPage() {
       router.push("/login");
       return;
     }
+
+    const fetchPresentationAndTeam = async () => {
+        if (!user) return;
+        setLoading(true);
+        try {
+          const presRef = doc(db, "presentations", presentationId);
+          const presSnap = await getDoc(presRef);
+          if (presSnap.exists() && presSnap.data().userId === user.uid) {
+            setPresentation({ id: presSnap.id, ...presSnap.data() } as Presentation);
+          } else {
+            toast({ variant: "destructive", title: "Error", description: "Presentation not found or access denied." });
+            router.push("/presenter");
+            return;
+          }
+
+          const teamRef = collection(db, "presentations", presentationId, "team");
+          const teamSnap = await getDocs(teamRef);
+          setTeam(teamSnap.docs.map(d => ({ id: d.id, ...d.data() } as TeamMember)));
+
+        } catch (error) {
+          console.error("Error fetching data:", error);
+          toast({ variant: "destructive", title: "Error", description: "Failed to load presentation data." });
+        } finally {
+          setLoading(false);
+        }
+    }
+
     if (presentationId) {
-      fetchData();
+        fetchPresentationAndTeam();
     }
   }, [user, authLoading, presentationId, router]);
 
-  const fetchData = async () => {
-    if (!user) return;
-    setLoading(true);
-    try {
-      const presRef = doc(db, "presentations", presentationId);
-      const presSnap = await getDoc(presRef);
-      if (presSnap.exists() && presSnap.data().userId === user.uid) {
-        setPresentation({ id: presSnap.id, ...presSnap.data() } as Presentation);
-      } else {
-        toast({ variant: "destructive", title: "Error", description: "Presentation not found or access denied." });
-        router.push("/presenter");
-        return;
-      }
+  useEffect(() => {
+    if (!presentationId) return;
 
-      const teamRef = collection(db, "presentations", presentationId, "team");
-      const teamSnap = await getDocs(teamRef);
-      setTeam(teamSnap.docs.map(d => ({ id: d.id, ...d.data() } as TeamMember)));
+    const questionsQuery = query(collection(db, "presentations", presentationId, "questions"), orderBy("createdAt", "desc"));
 
-      const questionsQuery = query(collection(db, "presentations", presentationId, "questions"), orderBy("createdAt", "desc"));
-      const qSnap = await getDocs(questionsQuery);
-      setQuestions(qSnap.docs.map(d => ({ id: d.id, ...d.data() } as Question)));
+    const unsubscribe = onSnapshot(questionsQuery, (querySnapshot) => {
+      const questionsData = querySnapshot.docs.map(d => ({ id: d.id, ...d.data() } as Question));
+      setQuestions(questionsData);
+    }, (error) => {
+      console.error("Error fetching questions in real-time:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to load questions in real-time." });
+    });
 
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      toast({ variant: "destructive", title: "Error", description: "Failed to load data." });
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => unsubscribe();
+
+  }, [presentationId, toast]);
   
   const handleSave = async () => {
     if (!presentation) return;
@@ -180,7 +195,6 @@ export default function EditPresentationPage() {
   const handleQuestionDelete = async (questionId: string) => {
     try {
       await deleteDoc(doc(db, "presentations", presentationId, "questions", questionId));
-      setQuestions(questions.filter(q => q.id !== questionId));
       toast({ title: "Success", description: "Question deleted." });
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "Failed to delete question." });
