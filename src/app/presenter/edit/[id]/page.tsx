@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -14,7 +14,6 @@ import {
   deleteDoc,
   query,
   orderBy,
-  onSnapshot,
 } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,20 +98,6 @@ export default function EditPresentationPage() {
     }
   }, [user, authLoading, presentationId, router]);
 
-  useEffect(() => {
-    if (!presentationId) return;
-
-    const questionsQuery = query(collection(db, "presentations", presentationId, "questions"), orderBy("createdAt", "desc"));
-    const unsubscribe = onSnapshot(questionsQuery, (snapshot) => {
-      setQuestions(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Question)));
-    }, (error) => {
-      console.error("Error fetching questions in real-time:", error);
-      toast({ variant: "destructive", title: "Error", description: "Failed to load questions in real-time." });
-    });
-
-    return () => unsubscribe();
-  }, [presentationId, toast]);
-
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
@@ -130,6 +115,10 @@ export default function EditPresentationPage() {
       const teamRef = collection(db, "presentations", presentationId, "team");
       const teamSnap = await getDocs(teamRef);
       setTeam(teamSnap.docs.map(d => ({ id: d.id, ...d.data() } as TeamMember)));
+
+      const questionsQuery = query(collection(db, "presentations", presentationId, "questions"), orderBy("createdAt", "desc"));
+      const qSnap = await getDocs(questionsQuery);
+      setQuestions(qSnap.docs.map(d => ({ id: d.id, ...d.data() } as Question)));
 
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -191,7 +180,7 @@ export default function EditPresentationPage() {
   const handleQuestionDelete = async (questionId: string) => {
     try {
       await deleteDoc(doc(db, "presentations", presentationId, "questions", questionId));
-      // No need to manually update state, onSnapshot will handle it
+      setQuestions(questions.filter(q => q.id !== questionId));
       toast({ title: "Success", description: "Question deleted." });
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "Failed to delete question." });

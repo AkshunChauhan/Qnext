@@ -1,12 +1,10 @@
-'use client';
-
 import Link from 'next/link';
 import { Suspense, use } from 'react';
 import { PresentationSection } from '@/components/presentation-section';
 import { TeamSection, TeamSectionSkeleton } from '@/components/team-section';
 import { QaSection, QaSectionSkeleton } from '@/components/qa-section';
 import type { Presentation, QAConfig } from '@/lib/types';
-import { Code2, QrCode, Zap, Users, MessageCircleQuestion, Linkedin, Mail, ExternalLink, Star, Coffee } from 'lucide-react';
+import { Code2, Home as HomeIcon, QrCode, Zap, Users, MessageCircleQuestion, Linkedin, Mail, ExternalLink, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
@@ -17,11 +15,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { QRCode } from '@/components/qr-code';
 import { ThemeSwitcher } from '@/components/theme-switcher';
-import { CommonFooter } from '@/components/common-footer';
-import { FeedbackSection } from '@/components/feedback-section';
 
 interface HomeProps {
   searchParams: { [key: string]: string | string[] | undefined };
@@ -35,9 +32,8 @@ async function getPresentationData(presentationId: string): Promise<Presentation
   }
   return { id: presentationSnap.id, ...presentationSnap.data() } as Presentation;
 }
-
 export default function Home({ searchParams }: HomeProps) {
-  const resolvedSearchParams = use(searchParams);
+  const resolvedSearchParams = use(Promise.resolve(searchParams));
   const presentationId = resolvedSearchParams.presentation as string;
 
   if (!presentationId) {
@@ -47,8 +43,8 @@ export default function Home({ searchParams }: HomeProps) {
   return <Content presentationId={presentationId} />;
 }
 
-function Content({ presentationId }: { presentationId: string }) {
-  const presentationData = use(getPresentationData(presentationId));
+async function Content({ presentationId }: { presentationId: string }) {
+  const presentationData = await getPresentationData(presentationId);
 
   if (!presentationData) {
     return <MarketingPage />;
@@ -102,7 +98,20 @@ function Content({ presentationId }: { presentationId: string }) {
           </div>
         </div>
       </main>
-      <CommonFooter />
+      <footer className="py-4 px-4 sm:px-6 bg-card border-t">
+        <div className="container mx-auto text-center text-sm text-muted-foreground">
+          <p className="mb-2">&copy; {new Date().getFullYear()} Qnext</p>
+          <div className="flex justify-center items-center gap-4">
+            <Link href="/legal" className="text-xs hover:text-primary transition-colors">
+                Terms of Service
+            </Link>
+             <span className='text-xs'>&bull;</span>
+            <Link href="/legal" className="text-xs hover:text-primary transition-colors">
+                Privacy Policy
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -175,13 +184,7 @@ function MarketingPage() {
             <div className="container mx-auto px-4">
                  <div className="text-center max-w-2xl mx-auto">
                     <h3 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">Free, For Now.</h3>
-                    <p className="text-lg text-muted-foreground mb-8">Qnext is currently available for free as it is in active development. We are focused on building the best audience engagement tool. In the future, we may introduce paid plans for advanced features and larger audiences, but our core features will always remain accessible.</p>
-                    <Button size="lg" asChild className="bg-yellow-400 hover:bg-yellow-500 text-black">
-                        <Link href="https://buymeacoffee.com/akshunchauhan" target="_blank">
-                            <Coffee className="mr-2 h-4 w-4" />
-                            Buy Me a Coffee
-                        </Link>
-                    </Button>
+                    <p className="text-lg text-muted-foreground">Qnext is currently available for free as it is in active development. We are focused on building the best audience engagement tool. In the future, we may introduce paid plans for advanced features and larger audiences, but our core features will always remain accessible.</p>
                 </div>
             </div>
         </section>
@@ -194,31 +197,37 @@ function MarketingPage() {
                 </div>
                 <div className="flex flex-col items-center text-center">
                     <Avatar className="w-24 h-24 mb-4">
-                        <AvatarImage src="https://media.licdn.com/dms/image/v2/D5603AQH8tEG9DjQj7w/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1722655106694?e=1760572800&v=beta&t=Wqh93AtmXbAR0Fk2z6fw1RXBSZW8qgNlspw8_ZKb7q0" alt="Akshun Chauhan" />
+                        <AvatarImage src="https://github.com/akshunchauhan.png" alt="Akshun Chauhan" />
                         <AvatarFallback>AC</AvatarFallback>
                     </Avatar>
                     <h4 className="text-2xl font-semibold">Akshun Chauhan</h4>
-                    <p className="text-muted-foreground mt-2 max-w-xl mx-auto">I’m a scientific data analyst who enjoys building fun side projects on anything software-related - especially the kind I can finish in a weekend (otherwise I’ll probably forget about it 😅). I’ve picked up a little knowledge from many different fields, though I wouldn’t call myself an expert in any of them, and I love learning new things, experimenting, and connecting ideas. And yes, I’m never afraid to ask an AI for a little help along the way. 🚀</p>
+                    <p className="text-muted-foreground mt-2 max-w-xl mx-auto">A passionate full-stack developer dedicated to building modern, user-friendly web applications. This project is a showcase of my skills in creating real-time, interactive experiences.</p>
                     <div className="flex items-center gap-4 mt-6">
                         <Button variant="outline" asChild>
-                            <Link href="https://akshunchauhan.vercel.app/" target="_blank">Portfolio <ExternalLink className="ml-2 h-4 w-4"/></Link>
+                            <Link href="/" target="_blank">Portfolio <ExternalLink className="ml-2 h-4 w-4"/></Link>
                         </Button>
                         <Button variant="outline" size="icon" asChild>
-                            <Link href="https://www.linkedin.com/in/akshunchauhan/" target="_blank"><Linkedin className="h-5 w-5"/></Link>
+                            <Link href="/" target="_blank"><Linkedin className="h-5 w-5"/></Link>
                         </Button>
                          <Button variant="outline" size="icon" asChild>
-                            <Link href="mailto:akshunchauhan099@gmail.com"><Mail className="h-5 w-5"/></Link>
+                            <Link href="mailto:contact@example.com"><Mail className="h-5 w-5"/></Link>
                         </Button>
                     </div>
                 </div>
             </div>
         </section>
-        
-        <FeedbackSection />
-
       </main>
 
-      <CommonFooter />
+      <footer className="py-6 bg-card border-t">
+        <div className="container mx-auto text-center text-sm text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-4 px-4">
+          <p>&copy; {new Date().getFullYear()} Qnext by Akshun Chauhan</p>
+          <div className="flex justify-center items-center gap-4">
+            <Link href="/legal" className="text-xs hover:text-primary transition-colors">Terms of Service</Link>
+            <span className="text-xs">&bull;</span>
+            <Link href="/legal" className="text-xs hover:text-primary transition-colors">Privacy Policy</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
