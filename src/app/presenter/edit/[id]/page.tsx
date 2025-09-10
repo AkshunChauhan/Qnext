@@ -27,10 +27,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Loader2, ArrowLeft, Save, PlusCircle, Trash2, ExternalLink, Check, UserPlus, Pencil } from "lucide-react";
+import { Loader2, ArrowLeft, Save, PlusCircle, Trash2, ExternalLink, UserPlus, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Presentation, TeamMember, Question } from "@/lib/types";
-import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
   AlertDialog,
@@ -54,15 +53,6 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
-const themes = [
-    { name: 'Default', primary: '222.2 47.4% 11.2%', primaryForeground: '210 40% 98%', background: '0 0% 100%', accent: '210 40% 96.1%' },
-    { name: 'Forest', primary: '142.1 76.2% 36.3%', primaryForeground: '142.1 15% 95%', background: '140 10% 97%', accent: '142.1 76.2% 36.3%' },
-    { name: 'Ocean', primary: '205 90.2% 46.1%', primaryForeground: '205 15% 95%', background: '210 30% 98%', accent: '205 90.2% 46.1%' },
-    { name: 'Sunset', primary: '24.6 95% 53.1%', primaryForeground: '24.6 15% 95%', background: '30 50% 98%', accent: '24.6 95% 53.1%' },
-    { name: 'Charcoal', primary: '220 13% 22%', primaryForeground: '220 15% 95%', background: '220 10% 97%', accent: '220 13% 22%' },
-    { name: 'Sakura', primary: '335.4 92.2% 61.4%', primaryForeground: '335.4 15% 95%', background: '340 30% 98%', accent: '335.4 92.2% 61.4%' },
-];
 
 function formatQuestionTimestamp(timestamp: any): string {
   if (!timestamp) return 'Just now';
@@ -170,11 +160,6 @@ export default function EditPresentationPage() {
     }
   };
   
-  const handleThemeSelect = (theme: typeof themes[0]) => {
-    if (!presentation) return;
-    setPresentation({ ...presentation, theme });
-  };
-
   const handleSave = async () => {
     if (!presentation) return;
     setIsSaving(true);
@@ -184,7 +169,6 @@ export default function EditPresentationPage() {
         title: presentation.title,
         description: presentation.description,
         fileUrl: presentation.fileUrl,
-        theme: presentation.theme || null,
       });
       toast({ title: "Success", description: "Presentation updated." });
     } catch (error) {
@@ -311,34 +295,6 @@ export default function EditPresentationPage() {
                   onChange={(e) => setPresentation({ ...presentation, fileUrl: e.target.value })}
                   className="text-base"
                 />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader>
-              <CardTitle>Theme Customization</CardTitle>
-              <CardDescription>Select a color scheme for your presentation page.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {themes.map((theme) => (
-                  <div key={theme.name} onClick={() => handleThemeSelect(theme)} className="cursor-pointer group">
-                    <div 
-                      className="p-1 border-2 rounded-lg transition-all" 
-                      style={{ borderColor: presentation.theme?.name === theme.name ? `hsl(${theme.primary})` : 'transparent' }}
-                    >
-                      <div className="flex flex-col items-center gap-2 rounded-md p-3 transition-all" style={{ backgroundColor: `hsl(${theme.background})` }}>
-                        <div className="w-8 h-8 rounded-full" style={{ backgroundColor: `hsl(${theme.primary})` }} />
-                        <div className="w-full h-4 rounded-full mt-2" style={{ backgroundColor: `hsl(${theme.accent})` }}/>
-                      </div>
-                    </div>
-                    <div className="mt-2 text-sm font-medium text-center flex items-center justify-center gap-2 transition-all">
-                      {theme.name}
-                      {presentation.theme?.name === theme.name && <Check className="h-4 w-4 text-primary" />}
-                    </div>
-                  </div>
-                ))}
               </div>
             </CardContent>
           </Card>

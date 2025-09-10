@@ -3,7 +3,7 @@ import { PresentationSection } from '@/components/presentation-section';
 import { TeamSection } from '@/components/team-section';
 import { QaSection } from '@/components/qa-section';
 import type { Presentation, TeamMember, QAConfig, Question } from '@/lib/types';
-import { Code2, User, Home as HomeIcon, QrCode, Download } from 'lucide-react';
+import { Code2, Home as HomeIcon, QrCode } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { collection, getDocs, doc, getDoc, query, orderBy } from 'firebase/firestore';
@@ -15,6 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { QRCode } from '@/components/qr-code';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 
 
 interface HomeProps {
@@ -63,12 +64,6 @@ export default async function Home({ searchParams }: HomeProps) {
   const presentationId = searchParams.presentation as string;
   const { presentationData, teamData, qaData, questions } = await getData(presentationId);
 
-  const customThemeStyle = presentationData?.theme ? {
-      "--background": `hsl(${presentationData.theme.background})`,
-      "--primary": `hsl(${presentationData.theme.primary})`,
-      "--accent": `hsl(${presentationData.theme.accent})`,
-  } as React.CSSProperties : {};
-
   if (!presentationData || !qaData) {
     return (
       <div className="flex flex-col min-h-dvh bg-background">
@@ -80,6 +75,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 PresoConnect
               </h1>
             </div>
+             <ThemeSwitcher />
           </div>
         </header>
         <main className="flex-1 flex items-center justify-center p-4">
@@ -98,7 +94,7 @@ export default async function Home({ searchParams }: HomeProps) {
   }
 
   return (
-    <div className="flex flex-col min-h-dvh bg-background" style={customThemeStyle}>
+    <div className="flex flex-col min-h-dvh bg-background">
       <header className="py-4 px-4 md:px-6 bg-card border-b">
         <div className="container mx-auto flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -124,12 +120,7 @@ export default async function Home({ searchParams }: HomeProps) {
                     </div>
                 </DialogContent>
               </Dialog>
-              <a href={presentationData.fileUrl} download>
-                <Button variant="outline" size="sm">
-                    <Download className="mr-0 sm:mr-2 h-4 w-4" />
-                    <span className="hidden sm:inline">Download</span>
-                </Button>
-              </a>
+              <ThemeSwitcher />
             </div>
         </div>
       </header>

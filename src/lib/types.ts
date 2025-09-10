@@ -6,13 +6,6 @@ export interface Presentation {
   description: string;
   fileUrl: string;
   userId: string;
-  theme?: {
-    name: string;
-    primary: string;
-    primaryForeground: string;
-    background: string;
-    accent: string;
-  } | null;
 }
 
 export interface TeamMember {
