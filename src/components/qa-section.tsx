@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useOptimistic, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import type { QAConfig, Question } from "@/lib/types";
-import { submitQuestion, getQuestions } from "@/app/actions";
+import { submitQuestion } from "@/app/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, MessageCircleQuestion, Send, User } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { db } from "@/lib/firebase";
+import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
 
 interface QaSectionProps {
   data: QAConfig;
@@ -66,28 +68,34 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
   const { toast } = useToast();
   const [questions, setQuestions] = useState<Question[]>([]);
 
-  const [optimisticQuestions, addOptimisticQuestion] = useOptimistic<Question[], Question>(
-    questions,
-    (state, newQuestion) => [...state, newQuestion]
-  );
-
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: { question: "", email: "" },
   });
 
   useEffect(() => {
-    const fetchQuestions = async () => {
-      const fetchedQuestions = await getQuestions(presentationId);
-      setQuestions(fetchedQuestions.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()));
-    };
-    fetchQuestions();
+    const q = query(collection(db, 'presentations', presentationId, 'questions'), orderBy('createdAt', 'asc'));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const fetchedQuestions: Question[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        fetchedQuestions.push({
+          id: doc.id,
+          ...data,
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+        } as Question);
+      });
+      setQuestions(fetchedQuestions);
+    });
 
     const savedEmail = localStorage.getItem("presoconnect_user_email");
     if (savedEmail) {
       setUserEmail(savedEmail);
       form.setValue("email", savedEmail);
     }
+
+    return () => unsubscribe();
   }, [presentationId, form]);
 
   async function onSubmit(values: FormData) {
@@ -105,12 +113,6 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
       setUserEmail(values.email);
     }
 
-    addOptimisticQuestion({
-      id: Math.random().toString(),
-      question: values.question,
-      email: emailToSubmit,
-      createdAt: new Date(),
-    });
     form.reset({ question: "", email: userEmail || "" });
 
     try {
@@ -142,7 +144,7 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
       <CardContent>
         <div className="h-[450px] overflow-y-auto space-y-6 pr-4 pb-4 border rounded-lg">
           <AnimatePresence initial={false}>
-            {optimisticQuestions.map((q, index) => (
+            {questions.map((q, index) => (
               <motion.div
                 key={q.id}
                 layout

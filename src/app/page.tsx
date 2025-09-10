@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { Suspense } from 'react';
+import { Suspense, use } from 'react';
 import { PresentationSection } from '@/components/presentation-section';
 import { TeamSection, TeamSectionSkeleton } from '@/components/team-section';
 import { QaSection, QaSectionSkeleton } from '@/components/qa-section';
 import type { Presentation, QAConfig } from '@/lib/types';
-import { Code2, Home as HomeIcon, QrCode } from 'lucide-react';
+import { Code2, Home as HomeIcon, QrCode, Zap, Users, MessageCircleQuestion, Linkedin, Mail, ExternalLink, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
@@ -15,6 +15,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { QRCode } from '@/components/qr-code';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 
@@ -30,12 +32,12 @@ async function getPresentationData(presentationId: string): Promise<Presentation
   }
   return { id: presentationSnap.id, ...presentationSnap.data() } as Presentation;
 }
-
 export default function Home({ searchParams }: HomeProps) {
-  const presentationId = searchParams.presentation as string;
+  const resolvedSearchParams = use(Promise.resolve(searchParams));
+  const presentationId = resolvedSearchParams.presentation as string;
 
   if (!presentationId) {
-    return <NoPresentationFound />;
+    return <MarketingPage />;
   }
 
   return <Content presentationId={presentationId} />;
@@ -45,7 +47,7 @@ async function Content({ presentationId }: { presentationId: string }) {
   const presentationData = await getPresentationData(presentationId);
 
   if (!presentationData) {
-    return <NoPresentationFound />;
+    return <MarketingPage />;
   }
 
   const qaConfig: QAConfig = {
@@ -98,7 +100,7 @@ async function Content({ presentationId }: { presentationId: string }) {
       </main>
       <footer className="py-4 px-4 sm:px-6 bg-card border-t">
         <div className="container mx-auto text-center text-sm text-muted-foreground">
-          <p className="mb-2">&copy; {new Date().getFullYear()} PresoConnect</p>
+          <p className="mb-2">&copy; {new Date().getFullYear()} Qnext</p>
           <div className="flex justify-center items-center gap-4">
             <Link href="/legal" className="text-xs hover:text-primary transition-colors">
                 Terms of Service
@@ -114,42 +116,115 @@ async function Content({ presentationId }: { presentationId: string }) {
   );
 }
 
-function NoPresentationFound() {
+function MarketingPage() {
   return (
-    <div className="flex flex-col min-h-dvh bg-background">
-      <header className="py-4 px-4 sm:px-6 bg-card border-b">
+    <div className="flex flex-col min-h-dvh bg-background text-foreground">
+      <header className="py-4 px-4 sm:px-6 bg-card/80 backdrop-blur-sm border-b sticky top-0 z-20">
         <div className="container mx-auto flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2">
+            <Code2 className="h-7 w-7 text-primary" />
+            <h1 className="text-xl font-bold">Qnext</h1>
+          </Link>
           <div className="flex items-center gap-2">
-            <Code2 className="h-6 w-6 text-primary" />
-            <h1 className="text-xl font-bold text-foreground">
-              PresoConnect
-            </h1>
+            <ThemeSwitcher />
+            <Button asChild>
+                <Link href="/presenter">Presenter Login</Link>
+            </Button>
           </div>
-          <ThemeSwitcher />
         </div>
       </header>
-      <main className="flex-1 flex items-center justify-center p-4">
-        <div className="text-center p-6 sm:p-8 bg-card rounded-xl shadow-lg max-w-lg w-full">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4">No Presentation Found</h2>
-          <p className="text-muted-foreground mb-6">Please scan the QR code or use a valid presentation link to join.</p>
-          <Link href="/presenter">
-            <Button size="lg">
-              <HomeIcon className="mr-2 h-5 w-5" /> Go to Presenter Dashboard
+
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="py-20 sm:py-32 text-center bg-gradient-to-b from-background to-card/50">
+          <div className="container mx-auto px-4">
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-4 font-headline">Engage Your Audience, Instantly.</h2>
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">The ultimate real-time Q&A and team showcase platform for live presentations. Boost interaction, share resources, and connect with your audience like never before.</p>
+            <Button size="lg" asChild>
+                <Link href="/presenter">Get Started For Free <Star className="ml-2 h-4 w-4 fill-yellow-400 text-yellow-400"/> </Link>
             </Button>
-          </Link>
-        </div>
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section id="features" className="py-20 sm:py-24">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <h3 className="text-3xl sm:text-4xl font-bold tracking-tight">Powerful Features, Simple Interface</h3>
+              <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">Everything you need to create an interactive and memorable presentation experience.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+              <div className="p-6 border rounded-lg hover:shadow-lg transition-shadow">
+                <div className="inline-block p-3 bg-primary/10 rounded-full mb-4">
+                    <MessageCircleQuestion className="h-8 w-8 text-primary"/>
+                </div>
+                <h4 className="text-xl font-semibold mb-2">Real-Time Q&A</h4>
+                <p className="text-muted-foreground">Collect questions from your audience in real-time. No more waiting or missed opportunities.</p>
+              </div>
+              <div className="p-6 border rounded-lg hover:shadow-lg transition-shadow">
+                <div className="inline-block p-3 bg-primary/10 rounded-full mb-4">
+                    <Users className="h-8 w-8 text-primary"/>
+                </div>
+                <h4 className="text-xl font-semibold mb-2">Team Showcase</h4>
+                <p className="text-muted-foreground">Introduce your team with profiles, roles, and contact information, connecting them with the audience.</p>
+              </div>
+              <div className="p-6 border rounded-lg hover:shadow-lg transition-shadow">
+                <div className="inline-block p-3 bg-primary/10 rounded-full mb-4">
+                    <Zap className="h-8 w-8 text-primary"/>
+                </div>
+                <h4 className="text-xl font-semibold mb-2">Instant Updates</h4>
+                <p className="text-muted-foreground">Live updates for questions and content. Keep your audience engaged without refreshing the page.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Pricing Section */}
+        <section id="pricing" className="py-20 sm:py-24 bg-card/50">
+            <div className="container mx-auto px-4">
+                 <div className="text-center max-w-2xl mx-auto">
+                    <h3 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">Free, For Now.</h3>
+                    <p className="text-lg text-muted-foreground">Qnext is currently available for free as it is in active development. We are focused on building the best audience engagement tool. In the future, we may introduce paid plans for advanced features and larger audiences, but our core features will always remain accessible.</p>
+                </div>
+            </div>
+        </section>
+
+        {/* About the Developer Section */}
+        <section id="about" className="py-20 sm:py-24">
+            <div className="container mx-auto px-4">
+                <div className="text-center mb-12">
+                    <h3 className="text-3xl sm:text-4xl font-bold tracking-tight">Meet the Developer</h3>
+                </div>
+                <div className="flex flex-col items-center text-center">
+                    <Avatar className="w-24 h-24 mb-4">
+                        <AvatarImage src="https://github.com/akshunchauhan.png" alt="Akshun Chauhan" />
+                        <AvatarFallback>AC</AvatarFallback>
+                    </Avatar>
+                    <h4 className="text-2xl font-semibold">Akshun Chauhan</h4>
+                    <p className="text-muted-foreground mt-2 max-w-xl mx-auto">A passionate full-stack developer dedicated to building modern, user-friendly web applications. This project is a showcase of my skills in creating real-time, interactive experiences.</p>
+                    <div className="flex items-center gap-4 mt-6">
+                        <Button variant="outline" asChild>
+                            <Link href="/" target="_blank">Portfolio <ExternalLink className="ml-2 h-4 w-4"/></Link>
+                        </Button>
+                        <Button variant="outline" size="icon" asChild>
+                            <Link href="/" target="_blank"><Linkedin className="h-5 w-5"/></Link>
+                        </Button>
+                         <Button variant="outline" size="icon" asChild>
+                            <Link href="mailto:contact@example.com"><Mail className="h-5 w-5"/></Link>
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </section>
       </main>
-      <footer className="py-4 px-4 sm:px-6 bg-card border-t">
-        <div className="container mx-auto text-center text-sm text-muted-foreground">
-          <p className="mb-2">&copy; {new Date().getFullYear()} PresoConnect</p>
+
+      <footer className="py-6 bg-card border-t">
+        <div className="container mx-auto text-center text-sm text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-4 px-4">
+          <p>&copy; {new Date().getFullYear()} Qnext by Akshun Chauhan</p>
           <div className="flex justify-center items-center gap-4">
-            <Link href="/legal" className="text-xs hover:text-primary transition-colors">
-              Terms of Service
-            </Link>
-            <span className='text-xs'>&bull;</span>
-            <Link href="/legal" className="text-xs hover:text-primary transition-colors">
-              Privacy Policy
-            </Link>
+            <Link href="/legal" className="text-xs hover:text-primary transition-colors">Terms of Service</Link>
+            <span className="text-xs">&bull;</span>
+            <Link href="/legal" className="text-xs hover:text-primary transition-colors">Privacy Policy</Link>
           </div>
         </div>
       </footer>
