@@ -209,19 +209,6 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
             </div>
           </form>
         </Form>
-
-        <div className="mt-8 border-l-4 border-primary/50 bg-muted/50 p-4 rounded-r-lg">
-            <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 mt-1">
-                <Info className="h-5 w-5 text-primary" />
-                </div>
-                <div className="flex-1">
-                    <p className="text-sm text-muted-foreground">
-                        Your email is only required for your first question and is saved on this device for convenience. It will be displayed alongside your question to provide context to the presenter.
-                    </p>
-                </div>
-            </div>
-        </div>
       </CardContent>
     </Card>
   );
