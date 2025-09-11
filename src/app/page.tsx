@@ -19,6 +19,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { QRCode } from '@/components/qr-code';
 import { ThemeSwitcher } from '@/components/theme-switcher';
+import { DynamicHeader } from '@/components/dynamic-header';
 
 interface HomeProps {
   searchParams: { [key: string]: string | string[] | undefined };
@@ -58,30 +59,25 @@ async function Content({ presentationId }: { presentationId: string }) {
 
   return (
     <div className="flex flex-col min-h-dvh bg-background">
-       <header className="py-3 px-4 sm:px-6 bg-card border-b sticky top-0 z-10">
+       <header className="py-3 px-6 sm:px-8 bg-card border-b sticky top-0 z-10">
         <div className="container mx-auto flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Code2 className="h-6 w-6 text-primary" />
-              <h1 className="text-lg font-bold text-foreground truncate">
-                {presentationData.title}
-              </h1>
-            </div>
-             <div className="flex items-center gap-2">
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="icon">
-                    <QrCode className="h-5 w-5" />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="w-auto max-w-[250px] bg-transparent border-none shadow-none">
-                   <DialogHeader>
-                      <DialogTitle className="text-center text-lg mb-2 text-white font-semibold">Scan to Join!</DialogTitle>
-                    </DialogHeader>
-                    <div className="bg-white p-4 rounded-lg">
-                      <QRCode />
-                    </div>
-                </DialogContent>
-              </Dialog>
+            <DynamicHeader title={presentationData.title} />
+             <div className="flex items-center gap-2 flex-shrink-0">
+                <Dialog>
+                    <DialogTrigger asChild>
+                    <Button variant="outline" size="icon">
+                        <QrCode className="h-5 w-5" />
+                    </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-sm">
+                        <DialogHeader>
+                            <DialogTitle className="text-center text-2xl">Scan to Join!</DialogTitle>
+                        </DialogHeader>
+                        <div className="p-4">
+                            <QRCode />
+                        </div>
+                    </DialogContent>
+                </Dialog>
               <ThemeSwitcher />
             </div>
         </div>
@@ -101,7 +97,7 @@ async function Content({ presentationId }: { presentationId: string }) {
       </main>
       <footer className="py-4 px-4 sm:px-6 bg-card border-t">
         <div className="container mx-auto text-center text-sm text-muted-foreground">
-          <p className="mb-2">&copy; {new Date().getFullYear()} Qnext</p>
+          <p className="mb-2">Qnexts by Akshun Chauhan</p>
           <div className="flex justify-center items-center gap-4">
             <Link href="/legal" className="text-xs hover:text-primary transition-colors">
                 Terms of Service
@@ -120,11 +116,11 @@ async function Content({ presentationId }: { presentationId: string }) {
 function MarketingPage() {
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
-      <header className="py-4 px-4 sm:px-6 bg-card/80 backdrop-blur-sm border-b sticky top-0 z-20">
+      <header className="py-4 px-6 sm:px-8 bg-card/80 backdrop-blur-sm border-b sticky top-0 z-20">
         <div className="container mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <Code2 className="h-7 w-7 text-primary" />
-            <h1 className="text-xl font-bold">Qnext</h1>
+            <h1 className="text-xl font-bold">Qnexts</h1>
           </Link>
           <div className="flex items-center gap-2">
             <ThemeSwitcher />
@@ -185,7 +181,7 @@ function MarketingPage() {
             <div className="container mx-auto px-4">
                  <div className="text-center max-w-2xl mx-auto">
                     <h3 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">Free, For Now.</h3>
-                    <p className="text-lg text-muted-foreground mb-8">Qnext is currently available for free as it is in active development. We are focused on building the best audience engagement tool. In the future, we may introduce paid plans for advanced features and larger audiences, but our core features will always remain accessible.</p>
+                    <p className="text-lg text-muted-foreground mb-8">Qnexts is currently available for free as it is in active development. We are focused on building the best audience engagement tool. In the future, we may introduce paid plans for advanced features and larger audiences, but our core features will always remain accessible.</p>
                     <Button size="lg" asChild className="bg-yellow-400 hover:bg-yellow-500 text-black">
                         <Link href="https://buymeacoffee.com/akshunchauhan" target="_blank">
                             <Coffee className="mr-2 h-4 w-4" />
@@ -229,7 +225,7 @@ function MarketingPage() {
 
       <footer className="py-6 bg-card border-t">
         <div className="container mx-auto text-center text-sm text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-4 px-4">
-          <p>&copy; {new Date().getFullYear()} Qnext by Akshun Chauhan</p>
+          <p>&copy; {new Date().getFullYear()} Qnexts by Akshun Chauhan</p>
           <div className="flex justify-center items-center gap-4">
             <Link href="/legal" className="text-xs hover:text-primary transition-colors">Terms of Service</Link>
             <span className="text-xs">&bull;</span>

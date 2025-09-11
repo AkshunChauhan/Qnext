@@ -213,7 +213,7 @@ export default function EditPresentationPage() {
 
   return (
     <div className="flex flex-col min-h-dvh bg-background">
-       <header className="py-3 px-4 sm:px-6 bg-card border-b sticky top-0 z-20">
+       <header className="py-3 px-6 sm:px-8 bg-card border-b sticky top-0 z-20">
         <div className="container mx-auto flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" asChild>

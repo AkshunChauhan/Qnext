@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MessageCircleQuestion, Send, User } from "lucide-react";
+import { Loader2, MessageCircleQuestion, Send, User, Info } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/lib/firebase";
@@ -89,7 +89,7 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
       setQuestions(fetchedQuestions);
     });
 
-    const savedEmail = localStorage.getItem("presoconnect_user_email");
+    const savedEmail = localStorage.getItem("qnext_user_email");
     if (savedEmail) {
       setUserEmail(savedEmail);
       form.setValue("email", savedEmail);
@@ -109,7 +109,7 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
     setIsSubmitting(true);
 
     if (!userEmail && values.email) {
-      localStorage.setItem("presoconnect_user_email", values.email);
+      localStorage.setItem("qnext_user_email", values.email);
       setUserEmail(values.email);
     }
 
@@ -209,6 +209,19 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
             </div>
           </form>
         </Form>
+
+        <div className="mt-8 border-l-4 border-primary/50 bg-muted/50 p-4 rounded-r-lg">
+            <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 mt-1">
+                <Info className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1">
+                    <p className="text-sm text-muted-foreground">
+                        Your email is only required for your first question and is saved on this device for convenience. It will be displayed alongside your question to provide context to the presenter.
+                    </p>
+                </div>
+            </div>
+        </div>
       </CardContent>
     </Card>
   );
