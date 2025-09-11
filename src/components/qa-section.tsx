@@ -13,11 +13,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MessageCircleQuestion, Send, User, Info } from "lucide-react";
+import { Loader2, MessageCircleQuestion, Send } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/lib/firebase";
 import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 
 interface QaSectionProps {
   data: QAConfig;
@@ -62,11 +64,30 @@ function formatQuestionTimestamp(timestamp: any): string {
   return Math.floor(seconds) + "s ago";
 }
 
+const emailToColor = (email: string) => {
+    let hash = 0;
+    for (let i = 0; i < email.length; i++) {
+      hash = email.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const colors = [
+      '#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5',
+      '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50',
+      '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800',
+      '#ff5722',
+    ];
+    return colors[Math.abs(hash) % colors.length];
+};
+
+const getInitials = (email: string) => {
+    return email?.charAt(0).toUpperCase() || 'A';
+}
+
 export function QaSection({ data, presentationId }: QaSectionProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const { toast } = useToast();
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [isLocked, setIsLocked] = useState(true);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -132,6 +153,8 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
     }
   }
 
+  const showLocker = questions.length === 0 && isLocked;
+
   return (
     <Card>
       <CardHeader>
@@ -141,74 +164,83 @@ export function QaSection({ data, presentationId }: QaSectionProps) {
         </CardTitle>
         <CardDescription className="text-base">{data.description}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="h-[450px] overflow-y-auto space-y-6 pr-4 pb-4 border rounded-lg">
-          <AnimatePresence initial={false}>
-            {questions.map((q, index) => (
-              <motion.div
-                key={q.id}
-                layout
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-                transition={{ type: "spring", stiffness: 300, damping: 30, delay: index * 0.05 }}
-                className="flex items-start gap-3"
-              >
-                <div className="bg-muted rounded-full h-10 w-10 flex-shrink-0 flex items-center justify-center text-muted-foreground">
-                  <User className="h-5 w-5" />
-                </div>
-                <div className="flex-1">
-                  <div className="px-4 py-3 rounded-lg bg-muted text-foreground">
-                    <p className="font-medium leading-relaxed">{q.question}</p>
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1.5 px-1 flex justify-between">
-                    <span>{q.email}</span>
-                    <span>{formatQuestionTimestamp(q.createdAt)}</span>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-
-        <Separator className="my-6" />
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="question"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <Textarea placeholder="Type your question here..." {...field} className="text-base" rows={3} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="flex flex-col sm:flex-row gap-4">
-              {!userEmail && (
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormControl>
-                          <Input type="email" placeholder="Your email for context" {...field} className="text-base" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-              )}
-              <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
-                {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                Send Question
-              </Button>
+      <CardContent className="relative">
+        {showLocker && (
+          <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center z-10 rounded-lg">
+            <Button onClick={() => setIsLocked(false)} size="lg">Participate in Q&A</Button>
+          </div>
+        )}
+        <div className={cn({ 'blur-sm pointer-events-none': showLocker })}>
+            <div className="h-[450px] overflow-y-auto space-y-6 pr-4 pb-4 border rounded-lg">
+              <AnimatePresence initial={false}>
+                {questions.map((q, index) => (
+                  <motion.div
+                    key={q.id}
+                    layout
+                    initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30, delay: index * 0.05 }}
+                    className="flex items-start gap-3"
+                  >
+                    <Avatar>
+                        <AvatarFallback style={{ backgroundColor: emailToColor(q.email || '') }}>
+                            <span className="text-white font-bold">{getInitials(q.email)}</span>
+                        </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <div className="px-4 py-3 rounded-lg bg-muted text-foreground">
+                        <p className="font-medium leading-relaxed">{q.question}</p>
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1.5 px-1 flex justify-between">
+                        <span>{q.email}</span>
+                        <span>{formatQuestionTimestamp(q.createdAt)}</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
-          </form>
-        </Form>
+
+            <Separator className="my-6" />
+
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="question"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Textarea placeholder="Type your question here..." {...field} className="text-base" rows={3} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex flex-col sm:flex-row gap-4">
+                  {!userEmail && (
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem className="flex-1">
+                            <FormControl>
+                              <Input type="email" placeholder="Your email for context" {...field} className="text-base" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                  )}
+                  <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
+                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                    Send Question
+                  </Button>
+                </div>
+              </form>
+            </Form>
+        </div>
       </CardContent>
     </Card>
   );
