@@ -2,11 +2,11 @@
 
 **Last updated:** {new Date().toLocaleDateString()}
 
-Welcome to PresoConnect! These Terms of Service ("Terms") govern your use of our application and services. By using PresoConnect, you agree to these Terms.
+Welcome to Qnexts! These Terms of Service ("Terms") govern your use of our application and services. By using Qnexts, you agree to these Terms.
 
 ## 1. Use of Service
 
-PresoConnect is a platform designed to enhance presentations through real-time Q&A and audience engagement. You are responsible for your use of the service and for any content you provide, including compliance with applicable laws, rules, and regulations.
+Qnexts is a platform designed to enhance presentations through real-time Q&A and audience engagement. You are responsible for your use of the service and for any content you provide, including compliance with applicable laws, rules, and regulations.
 
 ## 2. User Conduct
 
@@ -22,11 +22,11 @@ By using our service, you agree to the collection and use of information as outl
 
 ## 4. Intellectual Property
 
-All rights, title, and interest in and to the service (excluding content provided by users) are and will remain the exclusive property of PresoConnect and its licensors.
+All rights, title, and interest in and to the service (excluding content provided by users) are and will remain the exclusive property of Qnexts and its licensors.
 
 ## 5. Limitation of Liability
 
-To the maximum extent permitted by law, PresoConnect shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits or revenues, whether incurred directly or indirectly, or any loss of data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the service.
+To the maximum extent permitted by law, Qnexts shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits or revenues, whether incurred directly or indirectly, or any loss of data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the service.
 
 ## 6. Changes to Terms
 

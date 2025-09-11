@@ -5,7 +5,7 @@ import { TeamSection, TeamSectionSkeleton } from '@/components/team-section';
 import { QaSection, QaSectionSkeleton } from '@/components/qa-section';
 import { FeedbackSection } from '@/components/feedback-section';
 import type { Presentation, QAConfig } from '@/lib/types';
-import { Code2, QrCode, Zap, Users, MessageCircleQuestion, Linkedin, Mail, ExternalLink, Star, Coffee } from 'lucide-react';
+import { QrCode, Zap, Users, MessageCircleQuestion, Linkedin, Mail, ExternalLink, Star, Coffee } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
@@ -119,7 +119,7 @@ function MarketingPage() {
       <header className="py-4 px-6 sm:px-8 bg-card/80 backdrop-blur-sm border-b sticky top-0 z-20">
         <div className="container mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <Code2 className="h-7 w-7 text-primary" />
+            <img src="/icon.svg" alt="Qnexts Logo" className="h-7 w-7 text-primary" />
             <h1 className="text-xl font-bold">Qnexts</h1>
           </Link>
           <div className="flex items-center gap-2">

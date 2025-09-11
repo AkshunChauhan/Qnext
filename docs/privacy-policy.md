@@ -2,7 +2,7 @@
 
 **Last updated:** {new Date().toLocaleDateString()}
 
-This Privacy Policy describes how PresoConnect ("we," "us," or "our") collects, uses, and shares your information when you use our service. By using PresoConnect, you agree to the collection and use of information in accordance with this policy.
+This Privacy Policy describes how Qnexts ("we," "us," "or") collects, uses, and shares your information when you use our service. By using Qnexts, you agree to the collection and use of information in accordance with this policy.
 
 ## 1. Information We Collect
 
