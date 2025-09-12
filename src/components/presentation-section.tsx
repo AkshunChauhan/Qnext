@@ -1,13 +1,14 @@
-import type { Presentation } from "@/lib/types";
+import type { Presentation, TeamLogin } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 
 interface PresentationSectionProps {
   data: Presentation;
+  teamLogin: TeamLogin | null;
 }
 
-export function PresentationSection({ data }: PresentationSectionProps) {
+export function PresentationSection({ data, teamLogin }: PresentationSectionProps) {
   return (
     <Card className="overflow-hidden">
       <CardHeader>
